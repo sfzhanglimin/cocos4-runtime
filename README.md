@@ -27,6 +27,7 @@
 - CLI 目录：`/opt/cocos-cli`（环境变量 `COCOS_CLI_DIR`）
 - 版本信息：`/opt/cocos-cli/VERSIONS`、镜像 label `io.cocos.*`、环境变量 `COCOS_CLI_SHA` / `COCOS_ENGINE_TAG` 等
 - `COCOS4_XVFB=0` 关闭自动 Xvfb；`COCOS4_XVFB_SCREEN` 修改屏幕参数（默认 `1280x1024x24`）
+- 入口是 `tini`（`xvfb-run` 自己当 PID 1 时会卡死不退出）；GitHub `container:` job 会覆盖入口，不受影响
 
 ### GitHub Actions（`container:`）
 
@@ -103,6 +104,7 @@ steps:
 
 `cocos4` wraps `node /opt/cocos-cli/dist/cli.js` and starts Xvfb automatically when `DISPLAY` is unset.
 Container jobs run as root with `HOME=/github/home`; `safe.directory '*'` is preset system-wide.
+The entrypoint is `tini` because `xvfb-run` never exits when it is PID 1.
 The CLI is unpatched upstream; `/opt/cocos-cli` is world-writable so projects can patch it in CI.
 Native-platform builds are out of scope (native prebuilt libs are pruned). linux/amd64 only.
 

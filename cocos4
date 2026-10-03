@@ -8,6 +8,12 @@ set -e
 CLI_DIR="${COCOS_CLI_DIR:-/opt/cocos-cli}"
 export PATH="$CLI_DIR/node_modules/.bin:$PATH"
 if [ -z "$DISPLAY" ] && [ "${COCOS4_XVFB:-1}" != "0" ]; then
+  if [ "$$" = 1 ]; then
+    # xvfb-run never returns when it runs as PID 1 (no init, e.g. `docker run --entrypoint cocos4`),
+    # so keep this shell as PID 1 and run it as a child
+    xvfb-run -a -s "-screen 0 ${COCOS4_XVFB_SCREEN:-1280x1024x24}" node "$CLI_DIR/dist/cli.js" "$@"
+    exit $?
+  fi
   exec xvfb-run -a -s "-screen 0 ${COCOS4_XVFB_SCREEN:-1280x1024x24}" node "$CLI_DIR/dist/cli.js" "$@"
 fi
 exec node "$CLI_DIR/dist/cli.js" "$@"

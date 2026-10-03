@@ -74,7 +74,7 @@ ARG NODE_VERSION
 # mesa:       software GL for that context
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ca-certificates git openssh-client xz-utils zstd \
+      ca-certificates git openssh-client xz-utils zstd tini \
       xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libglu1-mesa libglew2.2 libxi6 libegl1 \
  && rm -rf /var/lib/apt/lists/* \
  # CI checkouts are often owned by another uid (GitHub container jobs run as root on a uid-1001 workspace)
@@ -102,4 +102,8 @@ LABEL org.opencontainers.image.title="cocos4-runtime" \
       io.nodejs.version="${NODE_VERSION}"
 
 WORKDIR /workspace
+# tini as PID 1: xvfb-run hangs forever when it is PID 1 itself (`docker run IMAGE cocos4 ...`).
+# GitHub `container:` jobs override the entrypoint and run steps via `docker exec`, so this only
+# matters for docker run.
+ENTRYPOINT ["/usr/bin/tini", "-g", "--"]
 CMD ["cocos4", "--help"]

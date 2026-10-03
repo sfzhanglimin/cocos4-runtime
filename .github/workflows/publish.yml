@@ -20,7 +20,7 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -73,11 +73,12 @@ jobs:
           cache-to: type=gha,mode=min
 
       - name: Smoke test
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           img="${{ env.IMAGE }}:sha-${GITHUB_SHA::7}"
-          docker run --rm "$img" cocos4 --version
-          docker run --rm "$img" sh -c 'cat /opt/cocos-cli/VERSIONS && xvfb-run -a true && git --version'
+          timeout 300 docker run --rm "$img" cocos4 --version
+          timeout 300 docker run --rm "$img" sh -c 'cat /opt/cocos-cli/VERSIONS && git --version && xvfb-run -a sh -c "echo DISPLAY=\$DISPLAY"'
           docker image ls "${{ env.IMAGE }}"
           {
             echo "### ${{ env.IMAGE }}"
