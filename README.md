@@ -1,0 +1,110 @@
+# cocos4-runtime
+
+在 Linux 上无界面打包 COCOS 4 项目（web-mobile / web-desktop）的标准运行时镜像。
+镜像里已经装好并编译完成：
+
+| 组件 | 版本 |
+| --- | --- |
+| [cocos/cocos-cli](https://github.com/cocos/cocos-cli) | `0.0.1-alpha.43`，commit `4aeaf59a7d7694a69e753ed7d2c649d98eb18134` |
+| 引擎 [cocos/cocos4](https://github.com/cocos/cocos4) | tag `4.0.0-alpha.35`，commit `47ebc462e51dc768c6e7f005f29ccc577080de40`（已预编译） |
+| Node.js | `22.17.0`（基于 `node:22.17.0-bookworm-slim`） |
+| 其他 | git、Xvfb + xauth、Mesa 软件 GL（着色器编译器需要 X display） |
+
+镜像：`ghcr.io/nathan77886/cocos4-runtime`
+
+| 标签 | 含义 |
+| --- | --- |
+| `4.0.0-alpha.35-cli.4aeaf59` | 固定版本（引擎 tag + CLI 短 commit），**CI 里请用这个** |
+| `latest` | main 分支最新构建 |
+| `sha-<7位>` | 本仓库某次提交的构建 |
+
+> 这不是 Cocos Creator 3.8.x。Creator 3.x 没有 Linux 版，这里用的是 COCOS 4 alpha 引擎和它的命令行工具，打出来的包和 Creator 3.8 不完全一致，项目可能需要兼容处理。
+
+## 用法
+
+`cocos4` 命令就是 `node /opt/cocos-cli/dist/cli.js`，没有 `DISPLAY` 时会自动用 `xvfb-run` 起一个虚拟显示（也提供 `cocos` 这个别名）。
+
+- CLI 目录：`/opt/cocos-cli`（环境变量 `COCOS_CLI_DIR`）
+- 版本信息：`/opt/cocos-cli/VERSIONS`、镜像 label `io.cocos.*`、环境变量 `COCOS_CLI_SHA` / `COCOS_ENGINE_TAG` 等
+- `COCOS4_XVFB=0` 关闭自动 Xvfb；`COCOS4_XVFB_SCREEN` 修改屏幕参数（默认 `1280x1024x24`）
+
+### GitHub Actions（`container:`）
+
+```yaml
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/nathan77886/cocos4-runtime:4.0.0-alpha.35-cli.4aeaf59
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci --ignore-scripts
+      - name: Build web-mobile
+        run: |
+          set -euo pipefail
+          cocos4 --no-interactive build -j "$GITHUB_WORKSPACE" -p web-mobile \
+            -c "$GITHUB_WORKSPACE/path/to/build-config.json" 2>&1 | tee build.log
+          # alpha 版 CLI 构建失败时也可能返回 0，所以再检查一下日志
+          grep -q 'Build completed successfully' build.log
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-mobile
+          path: build/web-mobile
+```
+
+注意事项：
+
+- container job 默认以 **root** 运行，`HOME=/github/home`，工作区 `/__w/<repo>/<repo>` 属于 runner 用户（uid 1001）。镜像里已设置 `git config --system safe.directory '*'`，所以 checkout 之后的 git 命令不会报 “dubious ownership”。
+- 不需要 `actions/setup-node`，镜像自带 Node 22.17.0；也不需要 `sudo apt-get install xvfb`。
+- 公共镜像不需要登录即可拉取。
+
+### docker run
+
+```bash
+docker run --rm -v "$PWD:/workspace" -w /workspace \
+  ghcr.io/nathan77886/cocos4-runtime:4.0.0-alpha.35-cli.4aeaf59 \
+  cocos4 --no-interactive build -j /workspace -p web-mobile -c /workspace/build-config.json
+
+# 用当前用户身份运行，避免产物属于 root（CLI 目录对所有用户可写）
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/workspace" -w /workspace \
+  ghcr.io/nathan77886/cocos4-runtime:4.0.0-alpha.35-cli.4aeaf59 cocos4 --help
+```
+
+## 镜像里做了什么
+
+见 [Dockerfile](Dockerfile)：
+
+1. 按固定 commit 拉取 cocos-cli，`npm run init`（拉取引擎 cocos4 和 cocos-engine-external），断言引擎 commit 没变；
+2. `FORCE_UPDATE=true npm ci`：编译引擎、构建 CLI、下载工具；
+3. cocos-engine-external 只保留 Web 需要的 `emscripten/`（wasm 物理/spine 等库）和 cmake 文件（约 3 GB → 15 MB），删除 `.git`、tests、e2e、docs；
+4. 运行阶段只拷贝 `/opt/cocos-cli`，加上 git、Xvfb、Mesa。
+
+CLI 是**原版**，没有打补丁。项目如果需要改 CLI 行为（例如不强制加入 `debug-renderer` 模块），在自己的 CI 里打补丁即可：CLI 目录对所有用户可写。
+
+只支持 `linux/amd64`。原生平台（Android / iOS / Windows 等）打包不在范围内：原生预编译库已被裁掉。
+
+## 升级 CLI
+
+修改 Dockerfile 顶部的 `COCOS_CLI_SHA` / `COCOS_CLI_VERSION` / `COCOS_ENGINE_SHA` / `COCOS_ENGINE_TAG`，推到 main，[Publish image](.github/workflows/publish.yml) 会构建并推送新的固定版本标签和 `latest`。
+
+---
+
+## English
+
+Runtime image for headless Linux builds (web-mobile / web-desktop) with the **COCOS 4 CLI**
+(`cocos/cocos-cli` 0.0.1-alpha.43 @ `4aeaf59`, engine `cocos/cocos4` 4.0.0-alpha.35, prebuilt),
+Node 22.17.0, git, Xvfb and Mesa. Not Cocos Creator 3.x (which has no Linux build).
+
+```yaml
+container: ghcr.io/nathan77886/cocos4-runtime:4.0.0-alpha.35-cli.4aeaf59
+steps:
+  - uses: actions/checkout@v7
+  - run: cocos4 --no-interactive build -j "$GITHUB_WORKSPACE" -p web-mobile -c build-config.json
+```
+
+`cocos4` wraps `node /opt/cocos-cli/dist/cli.js` and starts Xvfb automatically when `DISPLAY` is unset.
+Container jobs run as root with `HOME=/github/home`; `safe.directory '*'` is preset system-wide.
+The CLI is unpatched upstream; `/opt/cocos-cli` is world-writable so projects can patch it in CI.
+Native-platform builds are out of scope (native prebuilt libs are pruned). linux/amd64 only.
+
+License: the files in this repository (Dockerfile, scripts, workflow) are MIT. The image contains
+cocos-cli, the cocos4 engine and their dependencies under their own licenses.

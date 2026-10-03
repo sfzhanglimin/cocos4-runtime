@@ -1,0 +1,13 @@
+#!/bin/sh
+# cocos4: run the COCOS 4 CLI (/opt/cocos-cli/dist/cli.js).
+# Starts a throwaway Xvfb display (xvfb-run) unless DISPLAY is already set,
+# because the effect/shader compiler needs an X display for its WebGL context.
+#   COCOS4_XVFB=0          never start Xvfb
+#   COCOS4_XVFB_SCREEN=... Xvfb screen spec (default 1280x1024x24)
+set -e
+CLI_DIR="${COCOS_CLI_DIR:-/opt/cocos-cli}"
+export PATH="$CLI_DIR/node_modules/.bin:$PATH"
+if [ -z "$DISPLAY" ] && [ "${COCOS4_XVFB:-1}" != "0" ]; then
+  exec xvfb-run -a -s "-screen 0 ${COCOS4_XVFB_SCREEN:-1280x1024x24}" node "$CLI_DIR/dist/cli.js" "$@"
+fi
+exec node "$CLI_DIR/dist/cli.js" "$@"
