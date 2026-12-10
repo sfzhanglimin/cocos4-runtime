@@ -5,12 +5,12 @@
 
 ARG NODE_VERSION=22.17.0
 ARG COCOS_CLI_REPO=https://github.com/cocos/cocos-cli.git
-# cocos/cocos-cli tag 0.2.0-beta.3
-ARG COCOS_CLI_SHA=a606f04954a28c8c018fe8d46fe198bf961e7b59
-ARG COCOS_CLI_VERSION=0.2.0-beta.3
-# cocos/cocos4 tag 4.0.0-beta.3 (pinned by the CLI's repo.json; asserted in the build, not chosen here)
-ARG COCOS_ENGINE_SHA=382c2d31cedc284c1dd2905e2f05706bb0206c42
-ARG COCOS_ENGINE_TAG=4.0.0-beta.3
+# cocos/cocos-cli main @ 0.2.0-beta.4 (latest as of 2026-12-10)
+ARG COCOS_CLI_SHA=4755c867fe290ff0d95a627811981f56b8abcde9
+ARG COCOS_CLI_VERSION=0.2.0-beta.4
+# cocos/cocos4 tag 4.0.0-beta.4 (pinned by the CLI's repo.json; asserted in the build, not chosen here)
+ARG COCOS_ENGINE_SHA=0db2d2e9c2f9cb92efa5a24a429323b7b7c2c4c5
+ARG COCOS_ENGINE_TAG=4.0.0-beta.4
 
 ############################ builder ############################
 FROM node:${NODE_VERSION}-bookworm AS builder

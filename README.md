@@ -5,8 +5,8 @@
 
 | 组件 | 版本 |
 | --- | --- |
-| [cocos/cocos-cli](https://github.com/cocos/cocos-cli) | `0.2.0-beta.3`，commit `a606f04954a28c8c018fe8d46fe198bf961e7b59` |
-| 引擎 [cocos/cocos4](https://github.com/cocos/cocos4) | tag `4.0.0-beta.3`，commit `382c2d31cedc284c1dd2905e2f05706bb0206c42`（已预编译） |
+| [cocos/cocos-cli](https://github.com/cocos/cocos-cli) | `0.2.0-beta.4`，commit `4755c867fe290ff0d95a627811981f56b8abcde9` |
+| 引擎 [cocos/cocos4](https://github.com/cocos/cocos4) | tag `4.0.0-beta.4`，commit `0db2d2e9c2f9cb92efa5a24a429323b7b7c2c4c5`（已预编译） |
 | Node.js | `22.17.0`（基于 `node:22.17.0-bookworm-slim`） |
 | 其他 | git、Xvfb + xauth、Mesa 软件 GL（着色器编译器需要 X display） |
 
@@ -14,7 +14,7 @@
 
 | 标签 | 含义 |
 | --- | --- |
-| `4.0.0-beta.3-cli.a606f04` | 固定版本（引擎 tag + CLI 短 commit），**CI 里请用这个** |
+| `4.0.0-beta.4-cli.4755c86` | 固定版本（引擎 tag + CLI 短 commit），**CI 里请用这个** |
 | `latest` | main 分支最新构建 |
 | `sha-<7位>` | 本仓库某次提交的构建 |
 
@@ -30,7 +30,7 @@
 - `COCOS4_XVFB=0` 关闭自动 Xvfb；`COCOS4_XVFB_SCREEN` 修改屏幕参数（默认 `1280x1024x24`）
 - 入口是 `tini`（`xvfb-run` 自己当 PID 1 时会卡死不退出）；GitHub `container:` job 会覆盖入口，不受影响
 
-### 可用命令（0.2.0-beta.3）
+### 可用命令（0.2.0-beta.4）
 
 ```
 build  create  doctor  help  make  publish  run  start-mcp-server  upload
@@ -45,7 +45,7 @@ build  create  doctor  help  make  publish  run  start-mcp-server  upload
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ghcr.io/sfzhanglimin/cocos4-runtime:4.0.0-beta.3-cli.a606f04
+    container: ghcr.io/sfzhanglimin/cocos4-runtime:4.0.0-beta.4-cli.4755c86
     steps:
       - uses: actions/checkout@v7
       - run: npm ci --ignore-scripts
@@ -72,17 +72,17 @@ jobs:
 
 ```bash
 docker run --rm -v "$PWD:/workspace" -w /workspace \
-  ghcr.io/sfzhanglimin/cocos4-runtime:4.0.0-beta.3-cli.a606f04 \
+  ghcr.io/sfzhanglimin/cocos4-runtime:4.0.0-beta.4-cli.4755c86 \
   cocos4 --no-interactive build -j /workspace -p web-mobile -c /workspace/build-config.json
 
 # 用当前用户身份运行，避免产物属于 root（CLI 目录对所有用户可写）
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/workspace" -w /workspace \
-  ghcr.io/sfzhanglimin/cocos4-runtime:4.0.0-beta.3-cli.a606f04 cocos4 --help
+  ghcr.io/sfzhanglimin/cocos4-runtime:4.0.0-beta.4-cli.4755c86 cocos4 --help
 ```
 
 ### 用 MCP 服务（可选）
 
-`cocos4 start-mcp-server -j /project -p 9527` 会起一个 Streamable HTTP MCP 服务（0.2.0-beta.3 实测 105 个工具）。
+`cocos4 start-mcp-server -j /project -p 9527` 会起一个 Streamable HTTP MCP 服务（0.2.0-beta.4 实测 105 个工具）。
 
 两点要注意：
 
@@ -115,11 +115,11 @@ CLI 是**原版**，没有打补丁。项目如果需要改 CLI 行为（例如�
 ## English
 
 Runtime image for headless Linux builds (web-mobile / web-desktop) with the **COCOS 4 CLI**
-(`cocos/cocos-cli` 0.2.0-beta.3 @ `a606f04`, engine `cocos/cocos4` 4.0.0-beta.3, prebuilt),
+(`cocos/cocos-cli` 0.2.0-beta.4 @ `4755c86`, engine `cocos/cocos4` 4.0.0-beta.4, prebuilt),
 Node 22.17.0, git, Xvfb and Mesa. Not Cocos Creator 3.x (which has no Linux build).
 
 ```yaml
-container: ghcr.io/sfzhanglimin/cocos4-runtime:4.0.0-beta.3-cli.a606f04
+container: ghcr.io/sfzhanglimin/cocos4-runtime:4.0.0-beta.4-cli.4755c86
 steps:
   - uses: actions/checkout@v7
   - run: cocos4 --no-interactive build -j "$GITHUB_WORKSPACE" -p web-mobile -c build-config.json
@@ -130,7 +130,7 @@ Container jobs run as root with `HOME=/github/home`; `safe.directory '*'` is pre
 The entrypoint is `tini` because `xvfb-run` never exits when it is PID 1.
 The CLI is unpatched upstream; `/opt/cocos-cli` is world-writable so projects can patch it in CI.
 Native-platform builds are out of scope (native prebuilt libs are pruned). linux/amd64 only.
-`preview` / `simulator` were removed from the CLI in 0.2.0-beta.3; build web-mobile and serve it statically instead.
+`preview` / `simulator` were removed from the CLI in 0.2.0-beta.4; build web-mobile and serve it statically instead.
 
 License: the files in this repository (Dockerfile, scripts, workflow) are MIT. The image contains
 cocos-cli, the cocos4 engine and their dependencies under their own licenses.
