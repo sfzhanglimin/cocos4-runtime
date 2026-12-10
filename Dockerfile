@@ -5,12 +5,12 @@
 
 ARG NODE_VERSION=22.17.0
 ARG COCOS_CLI_REPO=https://github.com/cocos/cocos-cli.git
-# cocos/cocos-cli main @ 0.0.1-alpha.43
-ARG COCOS_CLI_SHA=4aeaf59a7d7694a69e753ed7d2c649d98eb18134
-ARG COCOS_CLI_VERSION=0.0.1-alpha.43
-# cocos/cocos4 tag 4.0.0-alpha.35 (pinned by the CLI's repo.json; asserted in the build, not chosen here)
-ARG COCOS_ENGINE_SHA=47ebc462e51dc768c6e7f005f29ccc577080de40
-ARG COCOS_ENGINE_TAG=4.0.0-alpha.35
+# cocos/cocos-cli tag 0.2.0-beta.3
+ARG COCOS_CLI_SHA=a606f04954a28c8c018fe8d46fe198bf961e7b59
+ARG COCOS_CLI_VERSION=0.2.0-beta.3
+# cocos/cocos4 tag 4.0.0-beta.3 (pinned by the CLI's repo.json; asserted in the build, not chosen here)
+ARG COCOS_ENGINE_SHA=382c2d31cedc284c1dd2905e2f05706bb0206c42
+ARG COCOS_ENGINE_TAG=4.0.0-beta.3
 
 ############################ builder ############################
 FROM node:${NODE_VERSION}-bookworm AS builder
@@ -35,11 +35,14 @@ RUN set -eux; \
     git fetch -q --depth 1 origin "$COCOS_CLI_SHA"; \
     git -c advice.detachedHead=false checkout -q FETCH_HEAD; \
     npm i -g node-gyp; \
-    # clones cocos/cocos4 (+ cocos-engine-external, ~3 GB) and installs engine deps
-    npm run init; \
+    # 0.2.0-beta.3: `npm run init` no longer clones the engine (it expects a prepared SDK),
+    # so fetch the engine from repo.json explicitly, then compile it.
+    COCOS_SKIP_POSTINSTALL_PREPARE=true npm ci; \
+    npm run fetch:engine; \
     test "$(git -C packages/engine rev-parse HEAD)" = "$COCOS_ENGINE_SHA"; \
-    # postinstall compiles the engine, builds dist/ and downloads tools; FORCE_UPDATE skips the prompt
-    FORCE_UPDATE=true npm ci; \
+    npm run install:engine; \
+    # compiles the engine into bin/, builds dist/, downloads the minimal tool set
+    npm run setup:dev -- --minimal-tools; \
     test -f dist/cli.js; \
     test "$(node -p 'require("./package.json").version')" = "$COCOS_CLI_VERSION"; \
     # web builds only need the emscripten wasm libs from cocos-engine-external
@@ -92,7 +95,7 @@ ENV COCOS_CLI_DIR=/opt/cocos-cli \
 
 LABEL org.opencontainers.image.title="cocos4-runtime" \
       org.opencontainers.image.description="Headless COCOS 4 CLI (cocos/cocos-cli ${COCOS_CLI_VERSION}, engine ${COCOS_ENGINE_TAG}) with Node ${NODE_VERSION}, Xvfb and Mesa for Linux CI builds" \
-      org.opencontainers.image.source="https://github.com/nathan77886/cocos4-runtime" \
+      org.opencontainers.image.source="https://github.com/sfzhanglimin/cocos4-runtime" \
       io.cocos.cli.repo="https://github.com/cocos/cocos-cli" \
       io.cocos.cli.sha="${COCOS_CLI_SHA}" \
       io.cocos.cli.version="${COCOS_CLI_VERSION}" \
