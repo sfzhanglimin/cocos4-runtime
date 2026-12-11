@@ -26,7 +26,8 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends libxi-dev libglu1-mesa-dev libglew-dev pkg-config \
  && rm -rf /var/lib/apt/lists/*
 
-ENV COCOS_CLI_DIR=/opt/cocos-cli
+ENV COCOS_CLI_DIR=/opt/cocos-cli \
+    NODE_OPTIONS=--max-old-space-size=8192
 WORKDIR /opt/cocos-cli
 
 RUN set -eux; \
@@ -88,6 +89,7 @@ COPY cocos4 /usr/local/bin/cocos4
 RUN chmod 755 /usr/local/bin/cocos4 && ln -s cocos4 /usr/local/bin/cocos && cocos4 --version
 
 ENV COCOS_CLI_DIR=/opt/cocos-cli \
+    NODE_OPTIONS=--max-old-space-size=8192 \
     COCOS_CLI_SHA=${COCOS_CLI_SHA} \
     COCOS_CLI_VERSION=${COCOS_CLI_VERSION} \
     COCOS_ENGINE_SHA=${COCOS_ENGINE_SHA} \

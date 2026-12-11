@@ -1,0 +1,38 @@
+# 示例：用本镜像跑 MCP 服务 + 一次性构建
+#
+# 为什么用 network_mode: host：
+#   CLI 的 HTTP 服务默认只绑 127.0.0.1，并且会校验 Host 头（防 DNS rebinding）。
+#   用 bridge 网络 + -p 映射时，客户端发来的 Host 是宿主机 IP，不在容器网卡列表里 → 403。
+#   host 网络下用 COCOS4_BIND 绑到宿主机某个地址，Host 校验才能通过。
+#
+# 端口：就是命令里的 -p 参数（这里是 9527），换一个即可。
+# 监听地址：COCOS4_BIND，必须是宿主机/容器自己拥有的地址：
+#   127.0.0.1     只允许本机（SSH 隧道场景）
+#   172.25.0.1    只允许某个 docker 网络里的其他容器
+#   192.168.1.10  局域网可达（注意：MCP 无鉴权，别绑 0.0.0.0 到不可信网络）
+services:
+  cocos-mcp:
+    image: ghcr.io/sfzhanglimin/cocos4-runtime:latest
+    container_name: cocos-mcp
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      COCOS4_BIND: 172.25.0.1
+    entrypoint: ["/usr/bin/tini", "-g", "--", "cocos4"]
+    command: ["start-mcp-server", "-j", "/project", "-p", "9527"]
+    volumes:
+      - /path/to/project:/project
+    mem_limit: 4g
+
+  # 一次性构建：docker compose --profile build run --rm cocos-build
+  cocos-build:
+    image: ghcr.io/sfzhanglimin/cocos4-runtime:latest
+    profiles: ["build"]
+    entrypoint: ["/usr/bin/tini", "-g", "--", "cocos4"]
+    command: ["build", "-j", "/project", "-p", "web-mobile"]
+    environment:
+      # 0.2.0-beta.4 的引擎脚本构建需要 >4 GiB 堆，否则 SIGABRT
+      NODE_OPTIONS: --max-old-space-size=8192
+    volumes:
+      - /path/to/project:/project
+    mem_limit: 12g

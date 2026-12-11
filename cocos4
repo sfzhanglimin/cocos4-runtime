@@ -4,9 +4,23 @@
 # because the effect/shader compiler needs an X display for its WebGL context.
 #   COCOS4_XVFB=0          never start Xvfb
 #   COCOS4_XVFB_SCREEN=... Xvfb screen spec (default 1280x1024x24)
+#   COCOS4_BIND=<ip>       bind the HTTP server (MCP / preview) to this address.
+#                          The CLI has no --host flag and defaults to 127.0.0.1,
+#                          so the compiled default is patched in dist on first run.
+#                          Use an address this container actually owns, e.g.
+#                          0.0.0.0 (all), 172.25.0.1 (docker bridge), or a LAN IP
+#                          when running with network_mode: host.
 set -e
 CLI_DIR="${COCOS_CLI_DIR:-/opt/cocos-cli}"
 export PATH="$CLI_DIR/node_modules/.bin:$PATH"
+
+if [ -n "${COCOS4_BIND:-}" ] && [ -f "$CLI_DIR/dist/server/server.js" ]; then
+  # request-guard.ts only accepts Host headers naming loopback, the configured
+  # host, or one of this container's interface addresses — binding to an address
+  # you own keeps that check meaningful.
+  sed -i "s/'127\.0\.0\.1'/'${COCOS4_BIND}'/g" "$CLI_DIR/dist/server/server.js" || true
+fi
+
 if [ -z "$DISPLAY" ] && [ "${COCOS4_XVFB:-1}" != "0" ]; then
   if [ "$$" = 1 ]; then
     # xvfb-run never returns when it runs as PID 1 (no init, e.g. `docker run --entrypoint cocos4`),
