@@ -8,8 +8,8 @@
 # 端口：就是命令里的 -p 参数（这里是 9527），换一个即可。
 # 监听地址：COCOS4_BIND，必须是宿主机/容器自己拥有的地址：
 #   127.0.0.1     只允许本机（SSH 隧道场景）
-#   172.25.0.1    只允许某个 docker 网络里的其他容器
-#   192.168.1.10  局域网可达（注意：MCP 无鉴权，别绑 0.0.0.0 到不可信网络）
+#   172.x.0.1    只允许某个 docker 网络里的其他容器
+#   192.168.x.x  局域网可达（注意：MCP 无鉴权，别绑 0.0.0.0 到不可信网络）
 services:
   cocos-mcp:
     image: ghcr.io/sfzhanglimin/cocos4-runtime:latest
@@ -17,7 +17,7 @@ services:
     restart: unless-stopped
     network_mode: host
     environment:
-      COCOS4_BIND: 172.25.0.1
+      COCOS4_BIND: 172.x.0.1
     entrypoint: ["/usr/bin/tini", "-g", "--", "cocos4"]
     command: ["start-mcp-server", "-j", "/project", "-p", "9527"]
     volumes:

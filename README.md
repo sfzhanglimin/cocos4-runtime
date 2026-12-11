@@ -86,7 +86,7 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/workspace" -w /wor
 
 ```bash
 docker run --rm --network host \
-  -e COCOS4_BIND=172.25.0.1 \
+  -e COCOS4_BIND=172.x.0.1 \
   -v "$PWD":/project \
   ghcr.io/sfzhanglimin/cocos4-runtime:latest \
   cocos4 start-mcp-server -j /project -p 9527
@@ -105,7 +105,7 @@ docker run --rm --network host \
 - CLI **没有 `--host` 参数**，HTTP 服务硬编码默认 `127.0.0.1`，并且会校验 `Host` 头（`src/server/utils/request-guard.ts`，防 DNS rebinding）。只接受 loopback、启动时配置的 host、以及**本机网卡上的地址**。
 - 所以 `COCOS4_BIND` 要填**这个容器自己拥有的地址**：
   - `127.0.0.1`：只允许本机（配 SSH 隧道使用）
-  - `172.25.0.1`：只允许某个 docker 网络里的其他容器（配合 `network_mode: host`）
+  - `172.x.0.1`：只允许某个 docker 网络里的其他容器（配合 `network_mode: host`）
   - `192.168.x.x`：局域网可访问（MCP 无鉴权，别随便绑 `0.0.0.0`）
 - 用 bridge 网络 + `-p` 端口映射时，客户端发来的 `Host` 是宿主机 IP，不在容器网卡列表里，会被 403 拒绝；**推荐 `network_mode: host` + `COCOS4_BIND`**，见 [docker-compose.example.yml](docker-compose.example.yml)。
 - **着色器编译器需要 X display**：`cocos4` 包装脚本会自动用 `xvfb-run` 起虚拟显示；也可以自己起 `Xvfb :99` 并 `export DISPLAY=:99`。

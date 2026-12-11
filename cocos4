@@ -8,7 +8,7 @@
 #                          The CLI has no --host flag and defaults to 127.0.0.1,
 #                          so the compiled default is patched in dist on first run.
 #                          Use an address this container actually owns, e.g.
-#                          0.0.0.0 (all), 172.25.0.1 (docker bridge), or a LAN IP
+#                          0.0.0.0 (all), 172.x.0.1 (docker bridge), or a LAN IP
 #                          when running with network_mode: host.
 set -e
 CLI_DIR="${COCOS_CLI_DIR:-/opt/cocos-cli}"
