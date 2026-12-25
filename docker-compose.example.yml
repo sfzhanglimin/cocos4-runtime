@@ -1,5 +1,10 @@
 # 示例：用本镜像跑 MCP 服务 + 一次性构建
 #
+# 本镜像只包含 cocos-cli 内核，不含引擎。engine 需要把一份已准备好的
+# Engine SDK（带编译产物，版本满足 CLI 的 engine-compatibility.json）
+# 挂进容器，并用 COCOS_ENGINE_PATH 指定；也可以挂到
+# /opt/cocos-cli/packages/engine 走 CLI 的默认引擎路径。
+#
 # 为什么用 network_mode: host：
 #   CLI 的 HTTP 服务默认只绑 127.0.0.1，并且会校验 Host 头（防 DNS rebinding）。
 #   用 bridge 网络 + -p 映射时，客户端发来的 Host 是宿主机 IP，不在容器网卡列表里 → 403。
@@ -18,10 +23,12 @@ services:
     network_mode: host
     environment:
       COCOS4_BIND: 172.x.0.1
+      COCOS_ENGINE_PATH: /opt/engines/engine
     entrypoint: ["/usr/bin/tini", "-g", "--", "cocos4"]
     command: ["start-mcp-server", "-j", "/project", "-p", "9527"]
     volumes:
       - /path/to/project:/project
+      - /path/to/engine-sdk:/opt/engines/engine
     mem_limit: 4g
 
   # 一次性构建：docker compose --profile build run --rm cocos-build
@@ -33,6 +40,8 @@ services:
     environment:
       # 0.2.0-beta.4 的引擎脚本构建需要 >4 GiB 堆，否则 SIGABRT
       NODE_OPTIONS: --max-old-space-size=8192
+      COCOS_ENGINE_PATH: /opt/engines/engine
     volumes:
       - /path/to/project:/project
+      - /path/to/engine-sdk:/opt/engines/engine
     mem_limit: 12g

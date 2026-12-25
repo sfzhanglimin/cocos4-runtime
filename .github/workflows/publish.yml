@@ -39,10 +39,10 @@ jobs:
           set -euo pipefail
           arg() { sed -n "s/^ARG $1=\(.*\)$/\1/p" Dockerfile | head -n1; }
           cli_sha=$(arg COCOS_CLI_SHA)
-          engine_tag=$(arg COCOS_ENGINE_TAG)
+          cli_version=$(arg COCOS_CLI_VERSION)
           echo "cli_short=${cli_sha:0:7}" >> "$GITHUB_OUTPUT"
-          echo "engine_tag=${engine_tag}" >> "$GITHUB_OUTPUT"
-          echo "version_tag=${engine_tag}-cli.${cli_sha:0:7}" >> "$GITHUB_OUTPUT"
+          echo "cli_version=${cli_version}" >> "$GITHUB_OUTPUT"
+          echo "version_tag=cli-${cli_version}-${cli_sha:0:7}" >> "$GITHUB_OUTPUT"
 
       - name: Docker metadata
         id: meta
@@ -80,7 +80,17 @@ jobs:
           set -euo pipefail
           img="${{ env.IMAGE }}:sha-${GITHUB_SHA::7}"
           timeout 300 docker run --rm "$img" cocos4 --version
-          timeout 300 docker run --rm "$img" sh -c 'cat /opt/cocos-cli/VERSIONS && git --version && xvfb-run -a sh -c "echo DISPLAY=\$DISPLAY"'
+          timeout 300 docker run --rm "$img" sh -ec '
+            cat /opt/cocos-cli/VERSIONS
+            test ! -e /opt/cocos-cli/packages/engine
+            git --version
+            xvfb-run -a sh -c "echo DISPLAY=\$DISPLAY"
+            d=$(mktemp -d)
+            mkdir -p "$d/dist"
+            printf "console.log(JSON.stringify(process.argv.slice(2)))\n" > "$d/dist/cli.js"
+            COCOS_CLI_DIR="$d" COCOS_ENGINE_PATH=/opt/engines/test DISPLAY=:0 COCOS4_XVFB=0 cocos4 build -j /p \
+              | grep -q "\"--engine-path\",\"/opt/engines/test\""
+          '
           docker image ls "${{ env.IMAGE }}"
           {
             echo "### ${{ env.IMAGE }}"

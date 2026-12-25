@@ -10,9 +10,24 @@
 #                          Use an address this container actually owns, e.g.
 #                          0.0.0.0 (all), 172.x.0.1 (docker bridge), or a LAN IP
 #                          when running with network_mode: host.
+#   COCOS_ENGINE_PATH=<dir> default Engine SDK directory, passed as --engine-path
+#                          unless the command line already sets --engine-path.
+#                          Useful for mounting the engine into the container.
 set -e
 CLI_DIR="${COCOS_CLI_DIR:-/opt/cocos-cli}"
 export PATH="$CLI_DIR/node_modules/.bin:$PATH"
+
+if [ -n "${COCOS_ENGINE_PATH:-}" ]; then
+  has_engine_path=0
+  for arg in "$@"; do
+    case "$arg" in
+      --engine-path|--engine-path=*) has_engine_path=1 ;;
+    esac
+  done
+  if [ "$has_engine_path" = 0 ]; then
+    set -- --engine-path "$COCOS_ENGINE_PATH" "$@"
+  fi
+fi
 
 if [ -n "${COCOS4_BIND:-}" ] && [ -f "$CLI_DIR/dist/server/server.js" ]; then
   # request-guard.ts only accepts Host headers naming loopback, the configured
