@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.7
 #
 # COCOS 4 CLI kernel runtime image for headless Linux builds (web-mobile / web-desktop).
 #
