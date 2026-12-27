@@ -84,6 +84,15 @@ jobs:
             cat /opt/cocos-cli/VERSIONS
             test ! -e /opt/cocos-cli/packages/engine
             git --version
+            test -x /opt/cocos-cli/static/tools/texture-compress/etc2-rgba.mjs
+            test -x /opt/cocos-cli/static/tools/texture-compress/linux-x64/cwebp
+            test -x /opt/cocos-cli/static/tools/texture-compress/linux-x64/EtcTool
+            test -x /opt/cocos-cli/static/tools/texture-compress/linux-x64/jpegtran
+            test -x /opt/cocos-cli/static/tools/texture-compress/linux-x64/oxipng
+            /opt/cocos-cli/static/tools/texture-compress/linux-x64/cwebp -version
+            /opt/cocos-cli/static/tools/texture-compress/linux-x64/oxipng --version
+            /opt/cocos-cli/static/tools/texture-compress/linux-x64/jpegtran -version
+            node --check /opt/cocos-cli/static/tools/texture-compress/etc2-rgba.mjs
             xvfb-run -a sh -c "echo DISPLAY=\$DISPLAY"
             d=$(mktemp -d)
             mkdir -p "$d/dist"

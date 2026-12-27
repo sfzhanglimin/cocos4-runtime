@@ -77,8 +77,15 @@ RUN apt-get update \
  && git config --system --add safe.directory '*'
 
 COPY --from=builder /opt/cli-sdk /opt/cocos-cli
+# Extra Linux texture compression tools for project custom texture presets.
+COPY texture-tools /opt/cocos-cli/static/tools/texture-compress
 COPY cocos4 /usr/local/bin/cocos4
 RUN chmod 755 /usr/local/bin/cocos4 \
+ && chmod 755 /opt/cocos-cli/static/tools/texture-compress/etc2-rgba.mjs \
+ && chmod 755 /opt/cocos-cli/static/tools/texture-compress/linux-x64/cwebp \
+ && chmod 755 /opt/cocos-cli/static/tools/texture-compress/linux-x64/EtcTool \
+ && chmod 755 /opt/cocos-cli/static/tools/texture-compress/linux-x64/jpegtran \
+ && chmod 755 /opt/cocos-cli/static/tools/texture-compress/linux-x64/oxipng \
  && ln -s cocos4 /usr/local/bin/cocos \
  && mkdir -p /opt/engines \
  && test ! -e /opt/cocos-cli/packages/engine \

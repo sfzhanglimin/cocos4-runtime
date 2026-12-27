@@ -170,9 +170,15 @@ jobs:
 1. 按固定 commit 拉取 cocos-cli，`COCOS_SKIP_POSTINSTALL_PREPARE=true npm ci`；
 2. 为**构建 CLI**，按 CLI 自己的 `repo.json` 拉取并编译引擎（`fetch:engine`、`install:engine`、`setup:dev --minimal-tools`）。这一步只是构建依赖，**引擎不会进入运行时镜像**；
 3. 用 `npm run pack:cli-sdk` 打出独立的 CLI 运行时快照（含 CLI 的 dist、运行依赖、engine-compiler、CLI 类型等，不含 `packages/engine`）；
-4. 运行阶段只拷贝 CLI SDK，加上 git、Xvfb、Mesa 和 `cocos4` 包装脚本；镜像里没有引擎。
+4. 运行阶段只拷贝 CLI SDK，加上 git、Xvfb、Mesa、`cocos4` 包装脚本和
+   `texture-tools/`（Linux x64 纹理压缩工具，落到 `/opt/cocos-cli/static/tools/texture-compress`）；
+   镜像里没有引擎。
 
 CLI 是**原版**，没有打补丁。CLI SDK 目录对所有用户可写，项目如果需要改 CLI 行为，可在自己的 CI 里打补丁。
+
+镜像额外内置的纹理压缩工具（cwebp、EtcTool/ETC2 RGBA、oxipng、jpegtran）可供项目的自定义纹理压缩配置通过
+绝对路径引用，例如 `/opt/cocos-cli/static/tools/texture-compress/linux-x64/cwebp`；
+工具版本、打包脚本和许可证说明见 `texture-tools/README.md`。
 
 只支持 `linux/amd64`。原生平台（Android / iOS / Windows 等）打包不在本镜像的支持范围内。
 
@@ -219,9 +225,15 @@ is world-writable so projects can patch it in CI. `preview` / `simulator` were r
 CLI; build web-mobile and serve it statically instead. Native-platform builds are out of scope.
 linux/amd64 only.
 
+The runtime image also bundles Linux x64 texture compression tools under
+`/opt/cocos-cli/static/tools/texture-compress` (cwebp, EtcTool for ETC2 RGBA, oxipng, jpegtran)
+for projects that reference them from custom texture compression configs. See
+`texture-tools/README.md` for versions and licenses.
+
 Version info lives in `/opt/cocos-cli/VERSIONS` and `/opt/cocos-cli/cli-sdk.json`; image labels
 `io.cocos.cli.*` carry the CLI commit and version.
 
-License: the files in this repository (Dockerfile, scripts, workflow) are MIT. The image contains
-cocos-cli and its dependencies under their own licenses; any mounted Engine SDK is covered by its
-own license.
+License: the files in this repository (Dockerfile, scripts, workflow) are MIT. The bundled
+`texture-tools/` binaries retain their upstream licenses (see `texture-tools/licenses/` and
+`texture-tools/README.md`). The image contains cocos-cli and its dependencies under their own
+licenses; any mounted Engine SDK is covered by its own license.
