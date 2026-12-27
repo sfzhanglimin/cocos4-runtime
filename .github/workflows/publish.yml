@@ -93,6 +93,7 @@ jobs:
             /opt/cocos-cli/static/tools/texture-compress/linux-x64/oxipng --version
             /opt/cocos-cli/static/tools/texture-compress/linux-x64/jpegtran -version
             node --check /opt/cocos-cli/static/tools/texture-compress/etc2-rgba.mjs
+            node --test /opt/cocos-cli/static/tools/texture-compress/test_etc2_pkm.mjs
             xvfb-run -a sh -c "echo DISPLAY=\$DISPLAY"
             d=$(mktemp -d)
             mkdir -p "$d/dist"

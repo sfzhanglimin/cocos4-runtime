@@ -10,6 +10,7 @@ Linux x64 纹理压缩工具，镜像构建时复制到
 | `linux-x64/jpegtran` | libjpeg-turbo 1.4.0 | `jpegtran-bin@7.0.0` |
 | `linux-x64/EtcTool` | etc2comp v1.0.0 | `@gpu-tex-enc/etc@1.0.3` |
 | `etc2-rgba.mjs` | 本仓库脚本 | 只接受 PNG 输入，EtcTool 输出 KTX 后重封装为 PKM |
+| `test_etc2_pkm.mjs` | 本仓库测试 | wrapper 单元测试，镜像冒烟测试会执行 |
 
 项目在 `settings/cocos.config.json` 的 `builder.textureCompressConfig.customConfigs`
 中通过绝对路径引用，例如：
