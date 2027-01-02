@@ -12,9 +12,9 @@
 
 ARG NODE_VERSION=22.17.0
 ARG COCOS_CLI_REPO=https://github.com/cocos/cocos-cli.git
-# cocos/cocos-cli main @ 1ad5d11 (2026-12-24); package.json version 0.2.0-beta.4
-ARG COCOS_CLI_SHA=1ad5d116ac3fea7857b9ba9f9f36d562ac3f962a
-ARG COCOS_CLI_VERSION=0.2.0-beta.4
+# cocos/cocos-cli tag 0.2.0-beta.5 @ bc001c6 (2026-12-31); package.json version 0.2.0-beta.5
+ARG COCOS_CLI_SHA=bc001c662fd8af61d793b40a1f4395f472743691
+ARG COCOS_CLI_VERSION=0.2.0-beta.5
 
 ############################ builder ############################
 FROM node:${NODE_VERSION}-bookworm AS builder

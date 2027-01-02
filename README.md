@@ -5,7 +5,7 @@
 
 | 组件 | 版本 |
 | --- | --- |
-| [cocos/cocos-cli](https://github.com/cocos/cocos-cli) | `0.2.0-beta.4`，main commit `1ad5d116ac3fea7857b9ba9f9f36d562ac3f962a` |
+| [cocos/cocos-cli](https://github.com/cocos/cocos-cli) | `0.2.0-beta.5`，tag commit `bc001c662fd8af61d793b40a1f4395f472743691` |
 | Node.js | `22.17.0`（基于 `node:22.17.0-bookworm-slim`） |
 | 引擎（Engine SDK） | **不在镜像内**，运行时挂载；版本需满足镜像内 `/opt/cocos-cli/engine-compatibility.json` |
 | 其他 | git、Xvfb + xauth、Mesa 软件 GL（着色器编译器需要 X display） |
@@ -14,7 +14,7 @@
 
 | 标签 | 含义 |
 | --- | --- |
-| `cli-0.2.0-beta.4-1ad5d11` | 固定版本（CLI 版本 + 短 commit），**CI 里请用这个** |
+| `cli-0.2.0-beta.5-bc001c6` | 固定版本（CLI 版本 + 短 commit），**CI 里请用这个** |
 | `latest` | main 分支最新构建 |
 | `sha-<7位>` | 本仓库某次提交的构建 |
 
@@ -42,17 +42,17 @@
 ```bash
 # 方式一：挂到独立目录，用环境变量指定
 docker run --rm \
-  -v /path/to/engine-sdk:/opt/engines/4.0.0-beta.4 \
-  -e COCOS_ENGINE_PATH=/opt/engines/4.0.0-beta.4 \
+  -v /path/to/engine-sdk:/opt/engines/4.0.0-beta.5 \
+  -e COCOS_ENGINE_PATH=/opt/engines/4.0.0-beta.5 \
   -v "$PWD":/workspace -w /workspace \
-  ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.4-1ad5d11 \
+  ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.5-bc001c6 \
   cocos4 --no-interactive build -j /workspace -p web-mobile -c /workspace/build-config.json
 
 # 方式二：挂到 CLI 默认引擎路径，不需要额外参数
 docker run --rm \
   -v /path/to/engine-sdk:/opt/cocos-cli/packages/engine \
   -v "$PWD":/workspace -w /workspace \
-  ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.4-1ad5d11 \
+  ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.5-bc001c6 \
   cocos4 --no-interactive build -j /workspace -p web-mobile
 ```
 
@@ -60,10 +60,10 @@ docker run --rm \
 
 ```bash
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v /path/to/engine-sdk:/opt/engines/4.0.0-beta.4 \
-  -e COCOS_ENGINE_PATH=/opt/engines/4.0.0-beta.4 \
+  -v /path/to/engine-sdk:/opt/engines/4.0.0-beta.5 \
+  -e COCOS_ENGINE_PATH=/opt/engines/4.0.0-beta.5 \
   -v "$PWD":/workspace -w /workspace \
-  ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.4-1ad5d11 \
+  ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.5-bc001c6 \
   cocos4 --help
 ```
 
@@ -101,10 +101,10 @@ cocos4 --help
 ```bash
 docker run --rm --network host \
   -e COCOS4_BIND=172.x.0.1 \
-  -e COCOS_ENGINE_PATH=/opt/engines/4.0.0-beta.4 \
-  -v /path/to/engine-sdk:/opt/engines/4.0.0-beta.4 \
+  -e COCOS_ENGINE_PATH=/opt/engines/4.0.0-beta.5 \
+  -v /path/to/engine-sdk:/opt/engines/4.0.0-beta.5 \
   -v "$PWD":/project \
-  ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.4-1ad5d11 \
+  ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.5-bc001c6 \
   cocos4 start-mcp-server -j /project -p 9527
 ```
 
@@ -136,7 +136,7 @@ docker run --rm --network host \
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.4-1ad5d11
+    container: ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.5-bc001c6
     steps:
       - uses: actions/checkout@v7
       - name: Check Engine SDK
@@ -196,14 +196,14 @@ CLI 是**原版**，没有打补丁。CLI SDK 目录对所有用户可写，项�
 
 ## English
 
-Runtime image for the headless **COCOS 4 CLI** (`cocos/cocos-cli` 0.2.0-beta.4 @ `1ad5d11`) on Linux:
+Runtime image for the headless **COCOS 4 CLI** (`cocos/cocos-cli` 0.2.0-beta.5 @ `bc001c6`) on Linux:
 Node 22.17.0, git, Xvfb and Mesa. **The engine is not bundled.** Mount a prepared, version-compatible
 Engine SDK into the container and select it with `--engine-path` or `COCOS_ENGINE_PATH`
 (the wrapper turns the env var into `--engine-path` unless the command line already specifies one).
 Alternatively mount it at `/opt/cocos-cli/packages/engine`, the CLI default.
 
 ```yaml
-container: ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.4-1ad5d11
+container: ghcr.io/sfzhanglimin/cocos4-runtime:cli-0.2.0-beta.5-bc001c6
 steps:
   - uses: actions/checkout@v7
   - run: cocos4 --engine-path "$GITHUB_WORKSPACE/.cocos/engine" --no-interactive build -j "$GITHUB_WORKSPACE" -p web-mobile
